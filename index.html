@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ff5fa2">
+<meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pink Note">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Pink Note</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#ffe3f0,#ffd0e5 55%,#ffc2dd);color:#5a2343;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{width:100%;max-width:360px;background:#fff;border-radius:26px;padding:26px 22px;box-shadow:0 12px 40px rgba(255,79,154,.25)}
+.logo{width:64px;height:64px;border-radius:18px;margin:0 auto 10px;display:block}
+h1{font-size:20px;text-align:center;margin:0 0 18px}
+label{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}
+input{width:100%;height:50px;border:2px solid #ffd0e5;border-radius:16px;padding:0 14px;font-size:18px;outline:none;color:#5a2343;background:#fff}
+input:focus{border-color:#ff86bf}
+button{width:100%;height:52px;margin-top:18px;border:0;border-radius:16px;background:linear-gradient(135deg,#ff86bf,#ff4f9a);color:#fff;font-size:17px;font-weight:800}
+button:disabled{opacity:.6}
+.lnk{background:none;color:#ff4f9a;height:auto;margin-top:14px;font-size:14px;text-decoration:underline}
+.err{color:#d6336c;font-weight:700;font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+.hide{display:none}
+.load{text-align:center;font-size:30px;color:#ff4f9a;animation:p 1s infinite alternate}
+@keyframes p{from{opacity:.3}to{opacity:1}}
+</style>
+</head>
+<body>
+<div class="box" id="box">
+  <div class="load" id="load">♡</div>
+</div>
+<script>
+var API = 'https://script.google.com/macros/s/AKfycbyjOHDtpNW5p9RyWA5qmTxxOLuljZx-QaqwG7Yfi7BKqG0P8FnrrbKtsKQ4BK1oQ1fj/exec';
+var LS = window.localStorage;
+if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(function () {}); }
+
+function $(id) { return document.getElementById(id); }
+function post(o) {
+  return fetch(API, { method: 'POST', body: JSON.stringify(o), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+    .then(function (r) { return r.json(); })
+    .then(function (j) { if (!j.ok) throw new Error(j.err || 'Gagal'); return j.data; });
+}
+function jalankan(html) {
+  setTimeout(function () { document.open(); document.write(html); document.close(); }, 0);
+}
+function ambilApp() {
+  return post({ a: 'app', token: LS.pk_tok }).then(function (r) {
+    LS.pk_app = r.html; LS.pk_appv = r.versi; return r.html;
+  });
+}
+function selesaiMasuk(r) {
+  LS.pk_tok = r.token; LS.pk_user = JSON.stringify(r.user); LS.pk_api = API;
+  $('box').innerHTML = '<div class="load">♡</div>';
+  return ambilApp().then(jalankan);
+}
+function formMasuk(pesan) {
+  $('box').innerHTML =
+    '<img class="logo" src="icon-192.png" alt=""><h1>Masuk</h1>' +
+    '<label>ID</label><input id="id" autocapitalize="none" autocomplete="username" spellcheck="false">' +
+    '<label>PIN (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">' +
+    '<div class="err" id="err">' + (pesan || '') + '</div>' +
+    '<button id="go">Masuk</button><button class="lnk" id="akt">Akun baru? Aktivasi di sini</button>';
+  $('go').onclick = function () {
+    var b = $('go'); b.disabled = true; $('err').textContent = '';
+    post({ a: 'masuk', id: $('id').value.trim(), pin: $('pin').value.trim() }).then(selesaiMasuk)
+      .catch(function (e) { b.disabled = false; $('err').textContent = e.message; });
+  };
+  $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
+  $('akt').onclick = formAktivasi;
+}
+function formAktivasi() {
+  $('box').innerHTML =
+    '<img class="logo" src="icon-192.png" alt=""><h1>Aktivasi akun</h1>' +
+    '<label>ID</label><input id="id" autocapitalize="none" spellcheck="false">' +
+    '<label>KODE AKTIVASI (dari admin)</label><input id="kode" inputmode="numeric" maxlength="6">' +
+    '<label>PIN baru (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
+    '<label>Ulangi PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
+    '<div class="err" id="err"></div>' +
+    '<button id="go">Aktifkan</button><button class="lnk" id="bk">Kembali ke Masuk</button>';
+  $('go').onclick = function () {
+    if ($('pin').value !== $('pin2').value) { $('err').textContent = 'PIN tidak sama'; return; }
+    var b = $('go'); b.disabled = true; $('err').textContent = '';
+    post({ a: 'aktivasi', id: $('id').value.trim(), kode: $('kode').value.trim(), pin: $('pin').value.trim() }).then(selesaiMasuk)
+      .catch(function (e) { b.disabled = false; $('err').textContent = e.message; });
+  };
+  $('bk').onclick = function () { formMasuk(); };
+}
+(function mulai() {
+  LS.pk_api = API;
+  if (LS.pk_tok && LS.pk_app) { jalankan(LS.pk_app); return; }
+  if (LS.pk_tok) { ambilApp().then(jalankan).catch(function () { formMasuk(); }); return; }
+  formMasuk();
+})();
+</script>
+</body>
+</html>
