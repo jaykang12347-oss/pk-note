@@ -42,8 +42,9 @@ if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').ca
 
 function $(id) { return document.getElementById(id); }
 function post(o) {
-  return fetch(API, { method: 'POST', body: JSON.stringify(o), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
-    .then(function (r) { return r.json(); })
+  var ac = window.AbortController ? new AbortController() : null, tm = ac ? setTimeout(function () { ac.abort(); }, 45000) : 0;
+  return fetch(API, { method: 'POST', body: JSON.stringify(o), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, signal: ac ? ac.signal : undefined })
+    .then(function (r) { clearTimeout(tm); return r.json(); }, function (e) { clearTimeout(tm); throw new Error('Koneksi gagal / terlalu lama. Cek internet lalu coba lagi.'); })
     .then(function (j) { if (!j.ok) throw new Error(j.err || 'Gagal'); return j.data; });
 }
 function jalankan(html) {
@@ -51,13 +52,20 @@ function jalankan(html) {
 }
 function ambilApp() {
   return post({ a: 'app', token: LS.pk_tok }).then(function (r) {
-    LS.pk_app = r.html; LS.pk_appv = r.versi; return r.html;
+    try { LS.pk_app = r.html; LS.pk_appv = r.versi; } catch (e) {}
+    return r.html;
   });
 }
 function selesaiMasuk(r) {
   LS.pk_tok = r.token; LS.pk_user = JSON.stringify(r.user); LS.pk_api = API;
-  $('box').innerHTML = '<div class="load">Pink Note</div>';
-  return ambilApp().then(jalankan);
+  $('box').innerHTML = '<div class="load">Pink Note</div><p style="text-align:center;color:#B07A95;font-weight:700">Mengunduh aplikasi\u2026</p>';
+  return ambilApp().then(jalankan).catch(function (e) { gagalMuat(e, function () { selesaiMasuk(r); }); });
+}
+function gagalMuat(e, ulang) {
+  $('box').innerHTML = '<div class="logo">P</div><h1>Belum bisa dibuka</h1><p id="gm" style="text-align:center;line-height:1.5"></p><button id="ul">Coba lagi</button><button class="lnk" id="kl">Keluar & masuk ulang</button>';
+  $('gm').textContent = (e && e.message) || 'Koneksi gagal';
+  $('ul').onclick = ulang;
+  $('kl').onclick = function () { try { LS.removeItem('pk_tok'); LS.removeItem('pk_app'); LS.removeItem('pk_appv'); } catch (x) {} formMasuk(); };
 }
 function formMasuk(pesan) {
   $('box').innerHTML =
@@ -120,7 +128,7 @@ function formDaftar() {
 (function mulai() {
   LS.pk_api = API;
   if (LS.pk_tok && LS.pk_app) { jalankan(LS.pk_app); return; }       // langsung buka dari HP
-  if (LS.pk_tok) { ambilApp().then(jalankan).catch(function () { formMasuk(); }); return; }
+  if (LS.pk_tok) { ambilApp().then(jalankan).catch(function (e) { if (/AUTH/.test(String(e && e.message))) formMasuk(); else gagalMuat(e, function () { location.reload(); }); }); return; }
   formMasuk();
 })();
 </script>
