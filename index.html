@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ff5fa2">
+<meta name="theme-color" content="#FAF5F3">
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pink Note">
@@ -11,27 +11,30 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Pink Note</title>
+<link rel="preconnect" href="https://fonts.gstatic.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(160deg,#ffe3f0,#ffd0e5 55%,#ffc2dd);color:#5a2343;display:flex;align-items:center;justify-content:center;padding:24px}
-.box{width:100%;max-width:360px;background:#fff;border-radius:26px;padding:26px 22px;box-shadow:0 12px 40px rgba(255,79,154,.25)}
-.logo{width:64px;height:64px;border-radius:18px;margin:0 auto 10px;display:block}
-h1{font-size:20px;text-align:center;margin:0 0 18px}
-label{display:block;font-weight:800;font-size:13px;margin:12px 0 6px}
-input{width:100%;height:50px;border:2px solid #ffd0e5;border-radius:16px;padding:0 14px;font-size:18px;outline:none;color:#5a2343;background:#fff}
-input:focus{border-color:#ff86bf}
-button{width:100%;height:52px;margin-top:18px;border:0;border-radius:16px;background:linear-gradient(135deg,#ff86bf,#ff4f9a);color:#fff;font-size:17px;font-weight:800}
+body{margin:0;min-height:100vh;font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(900px 520px at 110% -10%,#F3D9E2 0%,rgba(243,217,226,0) 60%),radial-gradient(700px 500px at -20% 110%,#F1E3D6 0%,rgba(241,227,214,0) 60%),#FAF5F3;color:#2B1720;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{width:100%;max-width:370px;background:rgba(255,255,255,.92);border:1px solid #F0E2E6;border-radius:26px;padding:30px 24px 26px;box-shadow:0 1px 2px rgba(58,16,32,.05),0 30px 60px -30px rgba(58,16,32,.35)}
+.logo{width:64px;height:64px;border-radius:20px;margin:0 auto 14px;display:grid;place-items:center;background:linear-gradient(140deg,#3A1020 0%,#7E1F45 60%,#A3305C 100%);color:#EBD5B5;border:1px solid rgba(196,162,122,.6);font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:700;letter-spacing:1px;box-shadow:0 12px 24px -14px rgba(126,31,69,.8)}
+h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-weight:700;text-align:center;margin:0 0 6px;color:#3A1020;letter-spacing:.3px}
+h1+p,.sub{text-align:center;color:#957C86;font-size:13px;margin:0 0 14px}
+label{display:block;font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#7E1F45;margin:14px 0 6px}
+input{width:100%;height:50px;border:1px solid #E6CED7;border-radius:14px;padding:0 14px;font-size:17px;outline:none;color:#2B1720;background:#fff;font-family:inherit}
+input:focus{border-color:#A3305C;box-shadow:0 0 0 3px rgba(163,48,92,.12)}
+button{width:100%;height:52px;margin-top:20px;border:0;border-radius:14px;background:linear-gradient(135deg,#A3305C 0%,#7E1F45 100%);color:#fff;font-size:16px;font-weight:700;letter-spacing:.3px;font-family:inherit;box-shadow:0 10px 22px -12px rgba(126,31,69,.8)}
 button:disabled{opacity:.6}
-.lnk{background:none;color:#ff4f9a;height:auto;margin-top:14px;font-size:14px;text-decoration:underline}
-.err{color:#d6336c;font-weight:700;font-size:14px;min-height:20px;margin-top:10px;text-align:center}
+.lnk{background:none;box-shadow:none;color:#A3305C;height:auto;margin-top:14px;font-size:14px;font-weight:600;text-decoration:none}
+.err{color:#B4234A;font-weight:600;font-size:14px;min-height:20px;margin-top:10px;text-align:center}
 .hide{display:none}
-.load{text-align:center;font-size:30px;color:#ff4f9a;animation:p 1s infinite alternate}
+.load{text-align:center;font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;color:#A3305C;animation:p 1s infinite alternate}
 @keyframes p{from{opacity:.3}to{opacity:1}}
 </style>
 </head>
 <body>
 <div class="box" id="box">
-  <div class="load" id="load">♡</div>
+  <div class="load" id="load">PN</div>
 </div>
 <script>
 var API = 'https://script.google.com/macros/s/AKfycbyjOHDtpNW5p9RyWA5qmTxxOLuljZx-QaqwG7Yfi7BKqG0P8FnrrbKtsKQ4BK1oQ1fj/exec';
@@ -54,12 +57,12 @@ function ambilApp() {
 }
 function selesaiMasuk(r) {
   LS.pk_tok = r.token; LS.pk_user = JSON.stringify(r.user); LS.pk_api = API;
-  $('box').innerHTML = '<div class="load">♡</div>';
+  $('box').innerHTML = '<div class="load">PN</div>';
   return ambilApp().then(jalankan);
 }
 function formMasuk(pesan) {
   $('box').innerHTML =
-    '<img class="logo" src="icon-192.png" alt=""><h1>Masuk</h1>' +
+    '<div class="logo">PN</div><h1>Masuk</h1>' +
     '<label>ID</label><input id="id" autocapitalize="none" autocomplete="username" spellcheck="false">' +
     '<label>PIN (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">' +
     '<div class="err" id="err">' + (pesan || '') + '</div>' +
@@ -75,7 +78,7 @@ function formMasuk(pesan) {
 }
 function formAktivasi() {
   $('box').innerHTML =
-    '<img class="logo" src="icon-192.png" alt=""><h1>Masuk dengan KODE</h1>' +
+    '<div class="logo">PN</div><h1>Masuk dengan KODE</h1>' +
     '<label>ID</label><input id="id" autocapitalize="none" spellcheck="false">' +
     '<label>KODE AKTIVASI (dari admin)</label><input id="kode" inputmode="numeric" maxlength="6">' +
     '<label>PIN baru (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
@@ -92,7 +95,8 @@ function formAktivasi() {
 }
 function formDaftar() {
   $('box').innerHTML =
-    '<img class="logo" src="icon-192.png" alt=""><h1>Daftar akun baru</h1>' +
+    '<div class="logo">PN</div><h1>Daftar akun baru</h1>' +
+    '<label>Kode tim (minta ke admin)</label><input id="kt" inputmode="numeric" maxlength="8" autocomplete="off">' +
     '<label>Nama lengkap</label><input id="nama" autocomplete="name">' +
     '<label>ID (buat sendiri, huruf kecil / angka)</label><input id="id" autocapitalize="none" spellcheck="false" placeholder="contoh: rina">' +
     '<label>PIN (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
@@ -105,8 +109,8 @@ function formDaftar() {
     if (!/^[a-z0-9._-]{3,20}$/.test(id)) { $('err').textContent = 'ID: 3–20 huruf kecil / angka, tanpa spasi'; return; }
     if ($('pin').value !== $('pin2').value) { $('err').textContent = 'PIN tidak sama'; return; }
     var b = $('go'); b.disabled = true; $('err').textContent = '';
-    post({ a: 'daftar', nama: $('nama').value.trim(), id: id, pin: $('pin').value.trim() }).then(function () {
-      $('box').innerHTML = '<img class="logo" src="icon-192.png" alt=""><h1>Pendaftaran terkirim ♡</h1>' +
+    post({ a: 'daftar', kode: $('kt').value.trim(), nama: $('nama').value.trim(), id: id, pin: $('pin').value.trim() }).then(function () {
+      $('box').innerHTML = '<div class="logo">PN</div><h1>Pendaftaran terkirim</h1>' +
         '<p style="text-align:center;line-height:1.6">ID: <b>' + id + '</b><br>Tunggu admin menyetujui akun kamu.<br>Sesudah disetujui, masuk dengan ID dan PIN yang tadi kamu buat.</p>' +
         '<button id="ok">Ke halaman Masuk</button>';
       $('ok').onclick = function () { formMasuk(); };
