@@ -1,4 +1,4 @@
-var C = 'pk-v2';
+var C = 'pk-v3';
 var API = 'https://script.google.com/macros/s/AKfycbyjOHDtpNW5p9RyWA5qmTxxOLuljZx-QaqwG7Yfi7BKqG0P8FnrrbKtsKQ4BK1oQ1fj/exec';
 var FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', function (e) {
@@ -26,9 +26,12 @@ function ambilTok() {
   return caches.open('pk-tok').then(function (c) { return c.match('./__tok'); }).then(function (r) { return r ? r.text() : ''; }).catch(function () { return ''; });
 }
 self.addEventListener('push', function (e) {
-  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (cs) {
+  // iPhone / Safari (push.apple.com): notifikasi WAJIB selalu tampil, kalau tidak izin notifikasi bisa dicabut
+  var apple = self.registration.pushManager.getSubscription().then(function (s) { return !!(s && /push\.apple\.com/.test(s.endpoint)); }).catch(function () { return false; });
+  e.waitUntil(Promise.all([self.clients.matchAll({ type: 'window', includeUncontrolled: true }), apple]).then(function (x) {
+    var cs = x[0], wajib = x[1];
     var aktif = cs.filter(function (c) { return c.visibilityState === 'visible' && c.focused; });
-    if (aktif.length) { cs.forEach(function (c) { c.postMessage({ t: 'pk-chat' }); }); return; }   // aplikasi sedang dibuka → cukup segarkan
+    if (aktif.length) { cs.forEach(function (c) { c.postMessage({ t: 'pk-chat' }); }); if (!wajib) return; }   // aplikasi sedang dibuka → cukup segarkan
     return ambilTok().then(function (t) {
       if (!t) return null;
       return fetch(API, { method: 'POST', body: JSON.stringify({ a: 'push_isi', token: t }), headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
