@@ -63,7 +63,7 @@ function formMasuk(pesan) {
     '<label>ID</label><input id="id" autocapitalize="none" autocomplete="username" spellcheck="false">' +
     '<label>PIN (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">' +
     '<div class="err" id="err">' + (pesan || '') + '</div>' +
-    '<button id="go">Masuk</button><button class="lnk" id="akt">Akun baru? Aktivasi di sini</button>';
+    '<button id="go">Masuk</button><button class="lnk" id="dft">Belum punya akun? Daftar di sini</button><button class="lnk" id="akt" style="margin-top:6px">Punya KODE dari admin? (reset PIN)</button>';
   $('go').onclick = function () {
     var b = $('go'); b.disabled = true; $('err').textContent = '';
     post({ a: 'masuk', id: $('id').value.trim(), pin: $('pin').value.trim() }).then(selesaiMasuk)
@@ -71,10 +71,11 @@ function formMasuk(pesan) {
   };
   $('pin').onkeydown = function (e) { if (e.key === 'Enter') $('go').click(); };
   $('akt').onclick = formAktivasi;
+  $('dft').onclick = formDaftar;
 }
 function formAktivasi() {
   $('box').innerHTML =
-    '<img class="logo" src="icon-192.png" alt=""><h1>Aktivasi akun</h1>' +
+    '<img class="logo" src="icon-192.png" alt=""><h1>Masuk dengan KODE</h1>' +
     '<label>ID</label><input id="id" autocapitalize="none" spellcheck="false">' +
     '<label>KODE AKTIVASI (dari admin)</label><input id="kode" inputmode="numeric" maxlength="6">' +
     '<label>PIN baru (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
@@ -89,9 +90,33 @@ function formAktivasi() {
   };
   $('bk').onclick = function () { formMasuk(); };
 }
+function formDaftar() {
+  $('box').innerHTML =
+    '<img class="logo" src="icon-192.png" alt=""><h1>Daftar akun baru</h1>' +
+    '<label>Nama lengkap</label><input id="nama" autocomplete="name">' +
+    '<label>ID (buat sendiri, huruf kecil / angka)</label><input id="id" autocapitalize="none" spellcheck="false" placeholder="contoh: rina">' +
+    '<label>PIN (6 angka)</label><input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
+    '<label>Ulangi PIN</label><input id="pin2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
+    '<div class="err" id="err"></div>' +
+    '<button id="go">Daftar</button><button class="lnk" id="bk">Kembali ke Masuk</button>';
+  $('go').onclick = function () {
+    var id = $('id').value.trim().toLowerCase();
+    if (!$('nama').value.trim()) { $('err').textContent = 'Isi nama lengkap'; return; }
+    if (!/^[a-z0-9._-]{3,20}$/.test(id)) { $('err').textContent = 'ID: 3–20 huruf kecil / angka, tanpa spasi'; return; }
+    if ($('pin').value !== $('pin2').value) { $('err').textContent = 'PIN tidak sama'; return; }
+    var b = $('go'); b.disabled = true; $('err').textContent = '';
+    post({ a: 'daftar', nama: $('nama').value.trim(), id: id, pin: $('pin').value.trim() }).then(function () {
+      $('box').innerHTML = '<img class="logo" src="icon-192.png" alt=""><h1>Pendaftaran terkirim ♡</h1>' +
+        '<p style="text-align:center;line-height:1.6">ID: <b>' + id + '</b><br>Tunggu admin menyetujui akun kamu.<br>Sesudah disetujui, masuk dengan ID dan PIN yang tadi kamu buat.</p>' +
+        '<button id="ok">Ke halaman Masuk</button>';
+      $('ok').onclick = function () { formMasuk(); };
+    }).catch(function (e) { b.disabled = false; $('err').textContent = e.message; });
+  };
+  $('bk').onclick = function () { formMasuk(); };
+}
 (function mulai() {
   LS.pk_api = API;
-  if (LS.pk_tok && LS.pk_app) { jalankan(LS.pk_app); return; }
+  if (LS.pk_tok && LS.pk_app) { jalankan(LS.pk_app); return; }       // langsung buka dari HP
   if (LS.pk_tok) { ambilApp().then(jalankan).catch(function () { formMasuk(); }); return; }
   formMasuk();
 })();
